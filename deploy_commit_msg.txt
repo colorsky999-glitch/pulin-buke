@@ -1,10 +1,7 @@
-新增後台「立即同步」「稽核比對」與義工櫃台「同步這天報到」按鈕（取代書籤）
+zenclass 同步：連線逾時 20 秒自動重試一次
 
-- domain/zenclass_sync.js、zenclass_audit.js：同步與稽核共用核心（搬自書籤，規則不變），附單元測試
-- ui/admin：左側選單新增「zenclass 同步」組（panel_zen_sync.js、panel_zen_audit.js）
-- ui/kiosk：頁首日期旁「同步這天報到」（kiosk_zen_sync.js），同步頁首選的日期，未來日期不能按
-- db/full_setup_all_in_one.sql：三支函式加開 authenticated 權限（正式環境 12/15 已執行貼上用檔 8）
-- 移交手冊.md：資料庫修正對照表補一列
-- 書籤程式待實機驗收後另行移除
+上線實測時，官方系統偶爾第一次連線會拖一分多鐘才失敗，畫面一直停在「同步中」。
+domain/zenclass_sync.js 每次呼叫官方最多等 20 秒，連線失敗或逾時自動重試一次，
+仍失敗才顯示「連不到 zenclass 官方系統」。單元測試補逾時與重試案例。
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

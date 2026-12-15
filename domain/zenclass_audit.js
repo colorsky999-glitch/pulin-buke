@@ -101,7 +101,7 @@ function toCsv(rows) {
  */
 async function runAudit(sb, opts) {
   const { apiBase, classes, onProgress } = opts;
-  const fetchFn = opts.fetchFn || ((url) => fetch(url));
+  const fetchFn = opts.fetchFn || ((url, init) => fetch(url, init));
   const list = classes || [];
   const rows = [];
   const skipped = [];

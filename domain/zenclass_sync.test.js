@@ -122,5 +122,24 @@ const Z = require('./zenclass_sync');
   res = await Z.syncClasses(fakeSb({}), { ...base, classes: [classes[0]], fetchFn: fakeFetch({ 'classId=CLS1': { errCode: 200, items: [] } }) });
   assert.deepStrictEqual([res[0].status, res[0].synced], ['ok', 0]);
 
+  // 6) 連線卡住 → 逾時後自動重試一次；重試成功就照常
+  let n = 0;
+  const flaky = async (url, init) => {
+    n++;
+    if (n === 1) return new Promise((_, rej) => { if (init && init.signal) init.signal.addEventListener('abort', () => rej(new Error('aborted'))); });
+    return { status: 200, json: async () => ({ errCode: 200, items: [{ memberId: 'Q1' }] }) };
+  };
+  const items2 = await Z.zenFetchJson(flaky, 'https://zen.example/x', { timeoutMs: 50 });
+  assert.strictEqual(n, 2, '第一次卡住要重試一次');
+  assert.strictEqual(items2.length, 1);
+  // 兩次都卡住 → network 錯誤
+  const hang = () => new Promise(() => {});
+  await assert.rejects(Z.zenFetchJson(hang, 'https://zen.example/x', { timeoutMs: 30 }), e => e.kind === 'network');
+  // 兩次都斷線 → network 錯誤，白話訊息
+  let calls2 = 0;
+  await assert.rejects(Z.zenFetchJson(async () => { calls2++; throw new TypeError('Failed to fetch'); }, 'u', { timeoutMs: 50 }),
+    e => e.kind === 'network' && e.message.indexOf('國內網路') !== -1);
+  assert.strictEqual(calls2, 2);
+
   console.log('✅ zenclass_sync.test.js 全部通過');
 })().catch(e => { console.error('❌', e); process.exit(1); });

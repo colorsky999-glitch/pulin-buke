@@ -101,12 +101,34 @@ function friendlyError(err) {
   return '發生錯誤，請稍後再試';
 }
 
-async function zenFetchJson(fetchFn, url) {
+const ZEN_FETCH_TIMEOUT_MS = 20000;   // 單次等官方回應的上限
+const ZEN_FETCH_RETRIES    = 1;       // 連線失敗／逾時自動重試次數
+
+/** 呼叫一次，超過時間就放棄（2026-12-15 上線實測：官方偶爾第一次連線會拖一分多鐘才失敗） */
+function fetchWithTimeout(fetchFn, url, ms) {
+  let timer;
+  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => { if (ctrl) ctrl.abort(); reject(new Error('timeout')); }, ms);
+  });
+  const req = Promise.resolve().then(() => fetchFn(url, ctrl ? { signal: ctrl.signal } : undefined));
+  return Promise.race([req, timeout]).finally(() => clearTimeout(timer));
+}
+
+async function zenFetchJson(fetchFn, url, opts) {
+  const timeoutMs = (opts && opts.timeoutMs) || ZEN_FETCH_TIMEOUT_MS;
+  const retries = (opts && opts.retries != null) ? opts.retries : ZEN_FETCH_RETRIES;
   let res;
-  try {
-    res = await fetchFn(url);   // 不帶 credentials（見檔頭說明）
-  } catch (e) {
-    throw zenError('network', '連不到 zenclass 官方系統，請確認在國內網路，或稍後再試', e);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      res = await fetchWithTimeout(fetchFn, url, timeoutMs);   // 不帶 credentials（見檔頭說明）
+      break;
+    } catch (e) {
+      if (attempt >= retries) {
+        throw zenError('network', '連不到 zenclass 官方系統，請確認在國內網路，或稍後再試', e);
+      }
+      if (typeof console !== 'undefined') console.warn('[zenclass] 連線失敗，自動重試', e);
+    }
   }
   let json;
   try {
@@ -157,7 +179,7 @@ async function syncOneClass(sb, fetchFn, { apiBase, unitId, dateStr }, cls) {
  */
 async function syncClasses(sb, opts) {
   const { apiBase, unitId, dateStr, classes, onProgress } = opts;
-  const fetchFn = opts.fetchFn || ((url) => fetch(url));
+  const fetchFn = opts.fetchFn || ((url, init) => fetch(url, init));
   if (!isValidDateStr(dateStr)) throw zenError('input', '日期格式不正確');
   const list = classes || [];
   const ctx = { apiBase, unitId, dateStr };
@@ -215,7 +237,7 @@ async function syncClasses(sb, opts) {
 const ZenclassSync = {
   ZEN_DOW, ZEN_ATTEND_INCLUDES,
   isValidDateStr, weekdayOf, taipeiToday, pickClassesForDate, isManualClass,
-  buildPClass, buildPRecords, friendlyError, zenError, zenFetchJson,
+  buildPClass, buildPRecords, friendlyError, zenError, zenFetchJson, fetchWithTimeout,
   fetchAttendRecords, fetchDateInfos, syncClasses,
 };
 
