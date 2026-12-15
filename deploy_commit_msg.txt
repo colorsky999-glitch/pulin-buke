@@ -1,6 +1,10 @@
-移交手冊.md：資料庫修正對照表補 12/15 一列（櫃台主班優先取進行中的班）
+新增後台「立即同步」「稽核比對」與義工櫃台「同步這天報到」按鈕（取代書籤）
 
-全新安裝免補跑日期改為 115 年 12 月 15 日；12/13 安裝的普因、普印需補跑
-db/貼上用/7_櫃台主班優先取進行中的班.sql。
+- domain/zenclass_sync.js、zenclass_audit.js：同步與稽核共用核心（搬自書籤，規則不變），附單元測試
+- ui/admin：左側選單新增「zenclass 同步」組（panel_zen_sync.js、panel_zen_audit.js）
+- ui/kiosk：頁首日期旁「同步這天報到」（kiosk_zen_sync.js），同步頁首選的日期，未來日期不能按
+- db/full_setup_all_in_one.sql：三支函式加開 authenticated 權限（正式環境 12/15 已執行貼上用檔 8）
+- 移交手冊.md：資料庫修正對照表補一列
+- 書籤程式待實機驗收後另行移除
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

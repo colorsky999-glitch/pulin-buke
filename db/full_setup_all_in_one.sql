@@ -4609,8 +4609,9 @@ GRANT  EXECUTE ON FUNCTION get_group_view(bigint)             TO anon;
 GRANT  EXECUTE ON FUNCTION get_class_view(bigint)             TO anon;
 GRANT  EXECUTE ON FUNCTION get_today_rollcall(bigint)         TO anon;
 GRANT  EXECUTE ON FUNCTION list_audit_classes()               TO anon, authenticated;
-GRANT  EXECUTE ON FUNCTION get_class_audit_snapshot(bigint)   TO anon;
-GRANT  EXECUTE ON FUNCTION auto_bind_class_id(bigint, text)   TO anon;
+-- 2026-12-15：後台「立即同步」「稽核比對」按鈕以管理員登入身分呼叫，補開 authenticated
+GRANT  EXECUTE ON FUNCTION get_class_audit_snapshot(bigint)   TO anon, authenticated;
+GRANT  EXECUTE ON FUNCTION auto_bind_class_id(bigint, text)   TO anon, authenticated;
 
 -- 8.3 補課規則
 REVOKE EXECUTE ON FUNCTION get_makeup_rules() FROM PUBLIC;
@@ -4756,7 +4757,7 @@ GRANT  EXECUTE ON FUNCTION kiosk_register_training_makeup(bigint, bigint, bigint
 
 -- 8.9 刷卡資料寫入管道
 REVOKE EXECUTE ON FUNCTION ingest_kiosk_attendance(text, date, jsonb, jsonb) FROM PUBLIC;
-GRANT  EXECUTE ON FUNCTION ingest_kiosk_attendance(text, date, jsonb, jsonb) TO anon;
+GRANT  EXECUTE ON FUNCTION ingest_kiosk_attendance(text, date, jsonb, jsonb) TO anon, authenticated;  -- authenticated：2026-12-15 後台立即同步
 
 -- 8.10 zenclass 自動排程同步：內部/手動測試用，不對 anon、authenticated 開放
 REVOKE EXECUTE ON FUNCTION cron_sync_kiosk_attendance() FROM PUBLIC;
