@@ -1,10 +1,6 @@
-櫃台查學員：主班改為優先取進行中的班
+移交手冊.md：資料庫修正對照表補 12/15 一列（櫃台主班優先取進行中的班）
 
-同一人有舊班（已結業）＋新班時，櫃台原本固定取最早建立的那筆，會顯示成舊班
-（例：吳元生顯示五夜高級班，實際在四夜研經班），日夜調班／培訓補課也會記到舊班。
-kiosk_lookup_member、kiosk_lookup_member_by_name、kiosk_search_members_by_name
-改為依「進行中 → 準備中 → 已結業」挑主班／代表班別；已結業班的缺課仍照常列出可補。
-新增 db/patch_20261215_kiosk_primary_class.sql（貼 Supabase SQL Editor 執行），
-full_setup_all_in_one.sql 同步修改。另新增 更新備份.bat（從 GitHub 拉最新版到本機）。
+全新安裝免補跑日期改為 115 年 12 月 15 日；12/13 安裝的普因、普印需補跑
+db/貼上用/7_櫃台主班優先取進行中的班.sql。
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
