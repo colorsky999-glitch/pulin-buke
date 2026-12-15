@@ -1,7 +1,10 @@
-zenclass 同步：連線逾時 20 秒自動重試一次
+移除瀏覽器書籤（已由後台／櫃台同步與稽核按鈕取代）
 
-上線實測時，官方系統偶爾第一次連線會拖一分多鐘才失敗，畫面一直停在「同步中」。
-domain/zenclass_sync.js 每次呼叫官方最多等 20 秒，連線失敗或逾時自動重試一次，
-仍失敗才顯示「連不到 zenclass 官方系統」。單元測試補逾時與重試案例。
+- 刪除 grabber/bookmarklet.js、bookmarklet_quick.js、audit_bookmarklet.js、bookmarklet_build.js
+  （現場電腦排程 grabber/node_syncer 保留）
+- 實機驗收：12/15 新舊稽核各跑 8 班 62 堂，CSV 逐字相同；立即同步今天 2 班寫入成功
+- 移交手冊.md：10.2 改寫為「手動同步與稽核（後台／櫃台按鈕）」；10.3 測試步驟改用立即同步；
+  刪除重新產生書籤相關的 3 則常見問題；退班學員、手動同步不更新排程時間兩則改寫
+- 新增 移除書籤.bat（刪除本機書籤檔用）
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
