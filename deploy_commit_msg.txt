@@ -1,6 +1,10 @@
-移除舊版 Word 移交手冊 2026_補課系統移交手冊_20261202.docx
+櫃台查學員：主班改為優先取進行中的班
 
-已由 2026_補課系統移交手冊_20261208.docx 取代，避免分院拿到舊版。
+同一人有舊班（已結業）＋新班時，櫃台原本固定取最早建立的那筆，會顯示成舊班
+（例：吳元生顯示五夜高級班，實際在四夜研經班），日夜調班／培訓補課也會記到舊班。
+kiosk_lookup_member、kiosk_lookup_member_by_name、kiosk_search_members_by_name
+改為依「進行中 → 準備中 → 已結業」挑主班／代表班別；已結業班的缺課仍照常列出可補。
+新增 db/patch_20261215_kiosk_primary_class.sql（貼 Supabase SQL Editor 執行），
+full_setup_all_in_one.sql 同步修改。另新增 更新備份.bat（從 GitHub 拉最新版到本機）。
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01WyNG4EYi3Y7uc3S7H4kCJN
