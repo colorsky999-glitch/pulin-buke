@@ -1,17 +1,18 @@
-各精舍自動更新（release 發布版＋每天凌晨自動同步）與後台「資料庫版本」提醒
+義工櫃台：培訓補課新增「編輯」「取消登記」按鈕
 
-- .github/workflows/sync-from-release.yml：只在精舍 Fork 執行（nirvana0720 跳過），每天台北 02:00
-  把 nirvana0720/puyi-buke 的 release 分支「合併」進精舍 main（保留精舍自己的 config.js），
-  衝突就整個停下、main 不動；推上去後 Vercel 自動部署
-- 資料庫版本號：db/貼上用/9_資料庫版本號.sql（app_db_version 表＋get_db_version()／set_db_version(n)，
-  號碼只升不降；只有 authenticated 能讀版本、沒人能從網站改版本），full_setup 已同步
-- config/db_required.js（這一版需要第 9 號＋各號檔名）＋ ui/admin/db_version_check.js：
-  後台登入後比對，資料庫較舊時頁首黃色提醒「資料庫需要更新（缺第 N 號修正），請聯絡系統開發人員…」；
-  讀不到版本時提醒「無法確認資料庫版本」；不擋任何功能（附單元測試）
-- db/貼上用/ 修正檔改為放上 GitHub（.gitignore 例外），各精舍 Fork 下來就有
-- version.json（發布編號，供隔天自動檢查比對）；移交手冊.md 新增「自動更新」一節、修正檔取得方式
-- 隱私：註解中的學員真實姓名改為「某學員」（full_setup、7 號修正檔）
-- 測試：單元測試全過；畫面測試（版本 9／7／讀不到三種）；9 號 SQL 在本機 Postgres 測（重跑、只升不降、
-  anon 不能讀、authenticated 不能改）；workflow 合併流程本機模擬（正常合併保留 config.js、已最新略過、衝突中止）
+- 「今日培訓補課」卡片與「未來預約補課」清單的培訓補課列，新增編輯與取消登記
+  （先前 2026-08-13 註明「先不處理」，這次補上）
+- 編輯：只改預約日期、時間、耳機、備註，不能換堂次；已完成、到場中不能改；
+  新時間同登記時檢查（不能是過去、要在開放補課時段內）
+- 取消登記：只限「待補課」且從沒到場過的；取消前畫面內確認框
+- 資料庫：db/貼上用/10_櫃台培訓補課編輯取消.sql（kiosk_edit_training_makeup、
+  kiosk_cancel_training_makeup，kiosk_get_upcoming_registrations 培訓補課多帶 earphone/note），
+  最後 set_db_version(10)；主檔 rpc_07_training.sql、rpc_06_kiosk.sql、grant_rpc.sql，
+  full_setup 已同步；config/db_required.js REQUIRED 改 10
+- 前端：ui/kiosk/kiosk.js、kiosk_render.js、kiosk_render_training.js（共用編輯表單）、
+  kiosk_render_upcoming.js；移交手冊對照表加一列
+- 測試：本機 Postgres 測 17 個情境（編輯成功、空白備註、過去時間、缺時間、已完成、到場中、
+  來過已結案可改、無效義工、查無、時段外；取消四種擋下與成功；未來清單欄位；權限），
+  10 號可重複執行；畫面測試按鈕顯示、帶入原值、儲存、確認框取消
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
