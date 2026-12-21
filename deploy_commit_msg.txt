@@ -1,18 +1,6 @@
-義工櫃台：培訓補課新增「編輯」「取消登記」按鈕
+義工櫃台：「今日培訓補課」區塊移到「今日補課」下方
 
-- 「今日培訓補課」卡片與「未來預約補課」清單的培訓補課列，新增編輯與取消登記
-  （先前 2026-08-13 註明「先不處理」，這次補上）
-- 編輯：只改預約日期、時間、耳機、備註，不能換堂次；已完成、到場中不能改；
-  新時間同登記時檢查（不能是過去、要在開放補課時段內）
-- 取消登記：只限「待補課」且從沒到場過的；取消前畫面內確認框
-- 資料庫：db/貼上用/10_櫃台培訓補課編輯取消.sql（kiosk_edit_training_makeup、
-  kiosk_cancel_training_makeup，kiosk_get_upcoming_registrations 培訓補課多帶 earphone/note），
-  最後 set_db_version(10)；主檔 rpc_07_training.sql、rpc_06_kiosk.sql、grant_rpc.sql，
-  full_setup 已同步；config/db_required.js REQUIRED 改 10
-- 前端：ui/kiosk/kiosk.js、kiosk_render.js、kiosk_render_training.js（共用編輯表單）、
-  kiosk_render_upcoming.js；移交手冊對照表加一列
-- 測試：本機 Postgres 測 17 個情境（編輯成功、空白備註、過去時間、缺時間、已完成、到場中、
-  來過已結案可改、無效義工、查無、時段外；取消四種擋下與成功；未來清單欄位；權限），
-  10 號可重複執行；畫面測試按鈕顯示、帶入原值、儲存、確認框取消
+- ui/kiosk/index.html：今日培訓補課整塊從頁面最下方移到今日補課之後、未來日↔夜間調班補課之前
+- 只搬位置，功能與資料庫不變
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
