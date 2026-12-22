@@ -143,6 +143,8 @@ CREATE TABLE IF NOT EXISTS settings (
   makeup_deadline_days   INTEGER     NOT NULL DEFAULT 40,    -- 補課期限＝缺課日＋此天數
   makeup_blackout_dates  JSONB,                              -- 黑名單日期，例：[{"date":"2026-08-01","reason":"精舍法會","start":"13:00","end":"17:00"}]（無 start/end＝整天不開放）
   video_machine_count    INTEGER     NOT NULL DEFAULT 5,
+  role_label_class_leader TEXT       NOT NULL DEFAULT '班長' CHECK (char_length(btrim(role_label_class_leader)) BETWEEN 1 AND 10),  -- 2026-12-22 各精舍對班長的稱呼（只影響畫面）
+  role_label_group_leader TEXT       NOT NULL DEFAULT '學長' CHECK (char_length(btrim(role_label_group_leader)) BETWEEN 1 AND 10),  -- 2026-12-22 各精舍對學長的稱呼（只影響畫面）
   extra_json             JSONB,
   created_at             TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at             TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -1634,6 +1636,21 @@ AS $$
   FROM settings
   WHERE class_ref IS NULL
   LIMIT 1;
+$$;
+
+-- ── get_role_labels（2026-12-22 新增：各精舍對「班長」「學長」的稱呼，anon 可呼叫）──
+-- 只回傳顯示用的字；系統內部身分代號一律維持 '班長'／'學長'。前端 ui/role_labels.js 讀這支換字。
+CREATE OR REPLACE FUNCTION get_role_labels()
+RETURNS jsonb
+LANGUAGE sql
+SECURITY DEFINER
+STABLE
+SET search_path = public
+AS $$
+  SELECT jsonb_build_object(
+    'class_leader', COALESCE(NULLIF(btrim((SELECT role_label_class_leader FROM settings WHERE class_ref IS NULL LIMIT 1)), ''), '班長'),
+    'group_leader', COALESCE(NULLIF(btrim((SELECT role_label_group_leader FROM settings WHERE class_ref IS NULL LIMIT 1)), ''), '學長')
+  );
 $$;
 
 DROP FUNCTION IF EXISTS admin_student_stats(bigint);
@@ -4690,6 +4707,8 @@ GRANT  EXECUTE ON FUNCTION auto_bind_class_id(bigint, text)   TO anon, authentic
 -- 8.3 補課規則
 REVOKE EXECUTE ON FUNCTION get_makeup_rules() FROM PUBLIC;
 GRANT  EXECUTE ON FUNCTION get_makeup_rules() TO anon, authenticated;
+REVOKE EXECUTE ON FUNCTION get_role_labels() FROM PUBLIC;
+GRANT  EXECUTE ON FUNCTION get_role_labels() TO anon, authenticated;
 
 -- 8.4a 補課登記／取消（學員本人／學長班長代登記）
 REVOKE EXECUTE ON FUNCTION _verify_leader_scope(bigint, bigint)                                    FROM PUBLIC;
@@ -4894,4 +4913,4 @@ REVOKE ALL ON FUNCTION get_db_version()     FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION set_db_version(int)  FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION get_db_version() TO authenticated;
 
-SELECT set_db_version(10) AS 目前資料庫版本號;
+SELECT set_db_version(11) AS 目前資料庫版本號;
