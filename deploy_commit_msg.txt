@@ -1,15 +1,9 @@
-執事稱呼可在後台設定（班長／學長可改成各精舍的叫法）
+測試：run.bat 每次自動重建今天的測試資料
 
-- 有精舍叫「總學員長」「學員長」：後台「補課規定設定」→「執事稱呼」可改，
-  畫面上的「班長」「學長」全部跟著換；系統內部身分代號、權限、舊資料不動，
-  不改設定的精舍畫面完全不變
-- 新增 ui/role_labels.js，六個頁面載入；先用瀏覽器記住的稱呼避免閃字，
-  再讀資料庫；含動態內容、placeholder/title、分頁標題；選單 value 不動
-- panel_makeup_rules.js：執事稱呼卡片（資料庫未執行 11 號時顯示提醒）
-- panel_import.js：執事欄新舊寫法都認
-- 資料庫：db/貼上用/11_執事稱呼設定.sql（settings 加 role_label_class_leader、
-  role_label_group_leader，新增 get_role_labels()，set_db_version(11)）；
-  full_setup 已同步；config/db_required.js REQUIRED 改 11
-- 移交手冊對照表加一列
+- test/seed.sql：建資料部分包成 test_reseed()（測試專案專用，只刪 TESTUNIT 與 test_staff），檔尾呼叫一次
+- test/run.js：開始前先呼叫 test_reseed 把假資料重建成今天，不用再每天手動重貼 seed.sql；
+  測試專案還沒有這支時提示貼一次 seed.sql
+- test/README.txt 同步說明
+- 只影響測試專案，不影響正式環境與網站
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
