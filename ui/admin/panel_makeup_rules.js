@@ -129,11 +129,6 @@
     const deadlineDays = row.makeup_deadline_days ?? 40;
     const warnOn     = (row.extra_json?.warn_out_of_range) !== false; // 預設 true
     const machineCount = row.video_machine_count ?? 5;
-    // 2026-12-22：各精舍對「班長」「學長」的稱呼（資料庫第 11 號才有這兩欄；沒有就當預設）
-    const labelClass = row.role_label_class_leader || '班長';
-    const labelGroup = row.role_label_group_leader || '學長';
-    const hasLabelCols = Object.prototype.hasOwnProperty.call(row, 'role_label_class_leader');
-    const escAttr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
     container.innerHTML = `
       <!-- §1 可開始補課日期 -->
@@ -224,26 +219,6 @@
                  class="buke-input" style="width:80px;font-size:15px;padding:4px 8px;min-height:32px">
           台機器（義工櫃台登記出席時的機台下拉選單依此數量顯示）
         </label>
-      </div>
-
-      <!-- 執事稱呼（2026-12-22 新增；整塊不套用換字，才看得到原本的詞） -->
-      <div class="buke-card" style="margin-bottom:16px" data-no-role-label>
-        <div class="name" style="font-size:16px;font-weight:500;margin-bottom:6px">執事稱呼</div>
-        <div style="font-size:13px;color:var(--muted);margin-bottom:10px">
-          精舍的叫法不同時可以改，例如「總學員長」「學員長」。改了以後，登入頁、看板、點名頁、後台、學員頁上顯示的字都會跟著換；系統內部的身分不受影響。留空＝用原本的稱呼。
-        </div>
-        ${hasLabelCols ? `
-        <label style="display:flex;align-items:center;gap:10px;font-size:15px;margin-bottom:8px">
-          <span style="min-width:96px">「班長」顯示為</span>
-          <input id="inp-label-class" class="buke-input" maxlength="10" value="${escAttr(labelClass)}"
-                 style="width:160px;font-size:15px;padding:4px 8px;min-height:32px">
-        </label>
-        <label style="display:flex;align-items:center;gap:10px;font-size:15px">
-          <span style="min-width:96px">「學長」顯示為</span>
-          <input id="inp-label-group" class="buke-input" maxlength="10" value="${escAttr(labelGroup)}"
-                 style="width:160px;font-size:15px;padding:4px 8px;min-height:32px">
-        </label>` : `
-        <div style="font-size:14px;color:var(--warn-tx)">資料庫還沒執行第 11 號修正（<code>db/貼上用/11_執事稱呼設定.sql</code>），執行後這裡才能設定。</div>`}
       </div>
 
       <!-- §7 特定日期不開放補課 -->
@@ -474,14 +449,6 @@
       const warnFlag = container.querySelector('#chk-warn').checked;
       const machineCountVal = Number(container.querySelector('#inp-machine-count').value) || (row.video_machine_count ?? 5);
       const prevJson = row.extra_json || {};
-      const lblClassEl = container.querySelector('#inp-label-class');
-      const lblGroupEl = container.querySelector('#inp-label-group');
-      const lblClass = lblClassEl ? (lblClassEl.value.trim() || '班長') : null;
-      const lblGroup = lblGroupEl ? (lblGroupEl.value.trim() || '學長') : null;
-      if (lblClassEl && lblClass === lblGroup) {
-        setSaveState('❌ 兩個稱呼不能一樣', 'var(--danger-tx)', false);
-        return;
-      }
 
       const fields = {
         makeup_earliest_mode: selMode,
@@ -492,10 +459,6 @@
         video_machine_count:  machineCountVal,
         extra_json:           { ...prevJson, warn_out_of_range: warnFlag },
       };
-      if (lblClassEl) {
-        fields.role_label_class_leader = lblClass;
-        fields.role_label_group_leader = lblGroup;
-      }
 
       try {
         await saveGlobalSettings(sb, row.id, fields);
@@ -503,8 +466,6 @@
         dirty = false;
         // 更新本地 row 以供下次儲存合併 extra_json
         Object.assign(row, fields);
-        // 稱呼改了：這台電腦立刻換成新稱呼（改回預設時會自動重新整理一次）
-        if (lblClassEl && window.RoleLabels) window.RoleLabels.refresh();
       } catch (e) {
         setSaveState(`❌ ${e.message}`, 'var(--danger-tx)', false);
       }

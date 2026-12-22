@@ -1,9 +1,9 @@
-測試：run.bat 每次自動重建今天的測試資料
+執事稱呼設定搬到「角色指派」頁最上面
 
-- test/seed.sql：建資料部分包成 test_reseed()（測試專案專用，只刪 TESTUNIT 與 test_staff），檔尾呼叫一次
-- test/run.js：開始前先呼叫 test_reseed 把假資料重建成今天，不用再每天手動重貼 seed.sql；
-  測試專案還沒有這支時提示貼一次 seed.sql
-- test/README.txt 同步說明
-- 只影響測試專案，不影響正式環境與網站
+- 新增 ui/admin/panel_role_labels.js：執事稱呼卡片（自己的儲存按鈕；資料庫未執行 11 號時顯示提醒）
+- panel_assign.js：頁面最上面放執事稱呼卡片
+- panel_makeup_rules.js：還原，不再放執事稱呼（跟補課規定無關）
+- admin/index.html 載入新檔；11 號修正檔與移交手冊的設定位置說明同步改
+- 資料庫不用改
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
