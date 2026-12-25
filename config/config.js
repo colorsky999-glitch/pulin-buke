@@ -13,7 +13,7 @@ const CONFIG = {
 
   // === zenclass kiosk API（同網域，不需額外金鑰）===
   API_BASE: 'https://zenclass.ctcm.org.tw',
-  UNIT_ID: 'REPLACE_PULIN_UNIT_ID',  // 請改為普林精舍的 UNIT010XX 代碼
+  UNIT_ID: 'UNIT01054',  // 普林精舍固定值（精舍代碼 54）
 
   // === 遲到分級（分鐘）===
   LATE: {
